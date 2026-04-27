@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoveWithMe</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#e8f0e8;display:flex;justify-content:center;align-items:flex-start;padding:20px;min-height:100vh}
+.phone{width:360px;background:#fff;border-radius:32px;border:2px solid #ccc;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,0.18)}
+.screen{display:none;flex-direction:column;height:720px}
+.screen.active{display:flex}
+.sbar{background:#27500A;padding:8px 20px 6px;display:flex;justify-content:space-between}
+.sbar span{color:#C0DD97;font-size:11px;font-weight:500}
+.tbar{background:#27500A;padding:8px 20px 14px}
+.tbar h1{font-size:20px;font-weight:500;color:#EAF3DE}
+.tbar p{font-size:12px;color:#97C459;margin-top:2px}
+.scroll{flex:1;overflow-y:auto;padding:12px;background:#F6FAF0;display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border-radius:14px;border:1px solid #dde8d0;padding:13px}
+.lbl{font-size:11px;color:#3B6D11;font-weight:600;letter-spacing:.05em;margin-bottom:8px;text-transform:uppercase}
+.nav{display:flex;background:#fff;border-top:1px solid #dde8d0;padding:8px 0 12px}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;cursor:pointer;font-size:10px;color:#888}
+.nb.active{color:#3B6D11}
+.nb svg{width:20px;height:20px}
+.pain-row{display:flex;justify-content:space-between;gap:5px}
+.pd{flex:1;height:34px;border-radius:8px;border:1px solid #dde8d0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;cursor:pointer;color:#666;background:#fff}
+.pd.active{background:#3B6D11;color:#EAF3DE;border-color:#3B6D11}
+.pd:hover{background:#EAF3DE}
+.streak-row{display:flex;align-items:center;gap:12px}
+.streak-text h2{font-size:22px;font-weight:500;color:#27500A}
+.streak-text p{font-size:12px;color:#666}
+.rem-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee}
+.rem-item:last-child{border-bottom:none;padding-bottom:0}
+.rem-ic{width:36px;height:36px;border-radius:10px;background:#EAF3DE;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rem-t p{font-size:13px;font-weight:500;color:#222}
+.rem-t span{font-size:11px;color:#888}
+.badge-done{background:#EAF3DE;color:#27500A;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px}
+.badge-up{background:#3B6D11;color:#EAF3DE;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px}
+.ihead{background:#27500A;padding:10px 20px 14px}
+.ihead h2{font-size:17px;font-weight:500;color:#EAF3DE}
+.ihead p{font-size:12px;color:#97C459;margin-top:2px}
+.anim-box{background:#EAF3DE;border-radius:14px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.figure{animation:sway 2s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.step-list{display:flex;flex-direction:column;gap:8px}
+.step{display:flex;gap:10px;align-items:flex-start}
+.stepn{width:22px;height:22px;border-radius:50%;background:#3B6D11;color:#EAF3DE;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step p{font-size:13px;color:#222;line-height:1.5}
+.fb-row{display:flex;gap:8px}
+.fb{flex:1;padding:10px 4px;border-radius:10px;border:1px solid #ccc;background:#fff;font-size:12px;font-weight:500;color:#555;cursor:pointer;text-align:center}
+.fb:hover{background:#EAF3DE;color:#27500A;border-color:#3B6D11}
+.bigbtn{width:100%;padding:12px;border-radius:12px;background:#3B6D11;color:#EAF3DE;border:none;font-size:14px;font-weight:500;cursor:pointer}
+.bigbtn:hover{background:#27500A}
+.stat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:#EAF3DE;border-radius:10px;padding:10px 12px}
+.stat p{font-size:11px;color:#3B6D11;margin-bottom:3px}
+.stat h3{font-size:20px;font-weight:500;color:#173404}
+.int-item{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid #eee}
+.int-item:last-child{border-bottom:none}
+.int-name{font-size:13px;color:#222;min-width:100px}
+.bar-h{height:8px;border-radius:4px;background:#EAF3DE;overflow:hidden;flex:1;margin:0 10px}
+.bar-fill{height:100%;border-radius:4px;background:#3B6D11}
+.pct{font-size:12px;color:#3B6D11;min-width:30px;text-align:right;font-weight:500}
+.day-bars{display:flex;align-items:flex-end;gap:5px;height:80px}
+.dc{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.db{width:100%;border-radius:4px 4px 0 0;background:#97C459;min-height:4px}
+.db.low{background:#27500A}
+.dlbl{font-size:10px;color:#888}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- HOME -->
+  <div class="screen active" id="s-home">
+    <div class="sbar"><span>9:41 AM</span><span>* * *</span></div>
+    <div class="tbar"><h1>MoveWithMe</h1><p>Good morning -- let's keep you moving</p></div>
+    <div class="scroll">
+      <div class="card">
+        <div class="lbl">How is your pain right now?</div>
+        <div class="pain-row">
+          <div class="pd" onclick="selP(this)">1</div>
+          <div class="pd" onclick="selP(this)">2</div>
+          <div class="pd" onclick="selP(this)">3</div>
+          <div class="pd active" onclick="selP(this)">4</div>
+          <div class="pd" onclick="selP(this)">5</div>
+          <div class="pd" onclick="selP(this)">6</div>
+          <div class="pd" onclick="selP(this)">7</div>
+        </div>
+        <p style="font-size:11px;color:#888;margin-top:8px">1 = no pain &nbsp; 7 = severe pain</p>
+      </div>
+      <div class="card">
+        <div class="lbl">This week</div>
+        <div class="streak-row">
+          <svg width="54" height="54" viewBox="0 0 54 54">
+            <circle cx="27" cy="27" r="22" fill="none" stroke="#C0DD97" stroke-width="6"/>
+            <circle cx="27" cy="27" r="22" fill="none" stroke="#3B6D11" stroke-width="6" stroke-dasharray="138.2" stroke-dashoffset="35" stroke-linecap="round" transform="rotate(-90 27 27)"/>
+            <text x="27" y="32" text-anchor="middle" font-size="12" font-weight="500" fill="#27500A">5/7</text>
+          </svg>
+          <div class="streak-text"><h2>5-day streak</h2><p>2 more days to hit your weekly goal</p></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl">Today's reminders</div>
+        <div class="rem-item">
+          <div class="rem-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B6D11" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><line x1="12" y1="7" x2="12" y2="13"/><line x1="9" y1="10" x2="12" y2="13"/><line x1="15" y1="10" x2="12" y2="13"/><line x1="9" y1="18" x2="12" y2="13"/><line x1="15" y1="18" x2="12" y2="13"/></svg></div>
+          <div class="rem-t" style="flex:1"><p>Neck and shoulder stretch</p><span>10:00 AM - 3 min</span></div>
+          <span class="badge-done">Done</span>
+        </div>
+        <div class="rem-item" style="cursor:pointer" onclick="go('s-int')">
+          <div class="rem-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B6D11" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><path d="M9 13Q6 17 8 21"/><path d="M15 13Q18 17 16 21"/><line x1="12" y1="7" x2="12" y2="15"/><line x1="8" y1="10" x2="16" y2="10"/></svg></div>
+          <div class="rem-t" style="flex:1"><p>Short walk break</p><span>2:00 PM - 5 min</span></div>
+          <span class="badge-up">Up next</span>
+        </div>
+        <div class="rem-item">
+          <div class="rem-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2" stroke-linecap="round"><rect x="5" y="10" width="14" height="9" rx="2"/><path d="M8 10Q8 5 12 5Q16 5 16 10"/></svg></div>
+          <div class="rem-t" style="flex:1"><p>Posture check</p><span>4:30 PM - 2 min</span></div>
+          <span style="font-size:11px;color:#aaa">Upcoming</span>
+        </div>
+      </div>
+      <div class="card" style="border:1px solid #97C459;background:#F6FAF0">
+        <div style="display:flex;align-items:center;gap:10px">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3B6D11" stroke-width="2" stroke-linecap="round"><path d="M12 2L15 9H22L16.5 13.5L18.5 21L12 17L5.5 21L7.5 13.5L2 9H9Z"/></svg>
+          <div><p style="font-size:13px;font-weight:500;color:#27500A">Your tailored weekly plan is ready!</p><p style="font-size:11px;color:#3B6D11;margin-top:2px">Based on last week's feedback</p></div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nb active" onclick="go('s-home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Home</button>
+      <button class="nb" onclick="go('s-int')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><line x1="8" y1="10" x2="16" y2="10"/><path d="M9 13Q6 17 8 21"/><path d="M15 13Q18 17 16 21"/><line x1="12" y1="7" x2="12" y2="15"/></svg>Move</button>
+      <button class="nb" onclick="go('s-prog')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Progress</button>
+      <button class="nb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20Q4 16 12 16Q20 16 20 20"/></svg>Me</button>
+    </nav>
+  </div>
+
+  <!-- INTERVENTION -->
+  <div class="screen" id="s-int">
+    <div class="sbar"><span>9:41 AM</span><span>* * *</span></div>
+    <div class="ihead">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <button onclick="go('s-home')" style="background:none;border:none;color:#97C459;cursor:pointer;font-size:22px;padding:0;line-height:1">&#8249;</button>
+        <h2>Short walk break</h2>
+      </div>
+      <p>5 minutes - Lower back and mood</p>
+    </div>
+    <div class="scroll">
+      <div class="anim-box">
+        <svg class="figure" width="80" height="100" viewBox="0 0 80 100" fill="none" stroke="#3B6D11" stroke-width="3" stroke-linecap="round">
+          <circle cx="40" cy="12" r="8" fill="#C0DD97" stroke="#3B6D11"/>
+          <line x1="40" y1="20" x2="40" y2="55"/>
+          <line x1="40" y1="30" x2="20" y2="45"/>
+          <line x1="40" y1="30" x2="60" y2="45"/>
+          <line x1="40" y1="55" x2="28" y2="80"/>
+          <line x1="40" y1="55" x2="52" y2="80"/>
+          <line x1="28" y1="80" x2="22" y2="95"/>
+          <line x1="52" y1="80" x2="58" y2="95"/>
+        </svg>
+        <p style="font-size:12px;color:#3B6D11;font-weight:500">Stand up and get ready to walk</p>
+      </div>
+      <div class="card">
+        <div class="lbl">Steps</div>
+        <div class="step-list">
+          <div class="step"><div class="stepn">1</div><p>Stand up slowly from your chair and take a few deep breaths.</p></div>
+          <div class="step"><div class="stepn">2</div><p>Walk at a comfortable pace -- down the hall, outside, or around your space.</p></div>
+          <div class="step"><div class="stepn">3</div><p>Let your arms swing naturally. Keep your head up and shoulders relaxed.</p></div>
+          <div class="step"><div class="stepn">4</div><p>After 5 minutes, sit back down slowly and notice how your body feels.</p></div>
+        </div>
+      </div>
+      <div class="card" style="background:#F6FAF0;border:1px solid #C0DD97">
+        <div class="lbl">Why this helps</div>
+        <p style="font-size:13px;color:#444;line-height:1.6">Walking increases blood flow and reduces stiffness. Even 5 minutes can ease lower back tension caused by sitting for long periods.</p>
+      </div>
+      <div class="card">
+        <div class="lbl">After you finish -- did this help?</div>
+        <div class="fb-row">
+          <div class="fb">Not really</div>
+          <div class="fb">A little</div>
+          <div class="fb">Yes!</div>
+        </div>
+      </div>
+      <button class="bigbtn" onclick="go('s-home')">Log this intervention</button>
+      <div style="height:4px"></div>
+    </div>
+    <nav class="nav">
+      <button class="nb" onclick="go('s-home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Home</button>
+      <button class="nb active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><line x1="8" y1="10" x2="16" y2="10"/><path d="M9 13Q6 17 8 21"/><path d="M15 13Q18 17 16 21"/><line x1="12" y1="7" x2="12" y2="15"/></svg>Move</button>
+      <button class="nb" onclick="go('s-prog')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Progress</button>
+      <button class="nb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20Q4 16 12 16Q20 16 20 20"/></svg>Me</button>
+    </nav>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="screen" id="s-prog">
+    <div class="sbar"><span>9:41 AM</span><span>* * *</span></div>
+    <div class="tbar"><h1>Progress</h1><p>Week of Apr 20 - 26</p></div>
+    <div class="scroll">
+      <div class="stat-row">
+        <div class="stat"><p>Interventions done</p><h3>14</h3></div>
+        <div class="stat"><p>Avg daily pain</p><h3>3.2</h3></div>
+        <div class="stat"><p>Best day</p><h3>Wed</h3></div>
+        <div class="stat"><p>Most helpful</p><h3>Walking</h3></div>
+      </div>
+      <div class="card">
+        <div class="lbl">Daily pain level this week</div>
+        <div class="day-bars">
+          <div class="dc"><div class="db" style="height:60%"></div><div class="dlbl">Mon</div></div>
+          <div class="dc"><div class="db" style="height:75%"></div><div class="dlbl">Tue</div></div>
+          <div class="dc"><div class="db low" style="height:30%"></div><div class="dlbl">Wed</div></div>
+          <div class="dc"><div class="db" style="height:55%"></div><div class="dlbl">Thu</div></div>
+          <div class="dc"><div class="db" style="height:50%"></div><div class="dlbl">Fri</div></div>
+          <div class="dc"><div class="db" style="height:65%"></div><div class="dlbl">Sat</div></div>
+          <div class="dc"><div class="db" style="height:57%"></div><div class="dlbl">Sun</div></div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:8px">
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;border-radius:2px;background:#97C459"></div><span style="font-size:11px;color:#888">Moderate pain</span></div>
+          <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;border-radius:2px;background:#27500A"></div><span style="font-size:11px;color:#888">Low pain</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="lbl">Which interventions helped most?</div>
+        <div class="int-item"><span class="int-name">Walking</span><div class="bar-h"><div class="bar-fill" style="width:88%"></div></div><span class="pct">88%</span></div>
+        <div class="int-item"><span class="int-name">Stretching</span><div class="bar-h"><div class="bar-fill" style="width:74%"></div></div><span class="pct">74%</span></div>
+        <div class="int-item"><span class="int-name">Posture check</span><div class="bar-h"><div class="bar-fill" style="width:61%"></div></div><span class="pct">61%</span></div>
+        <div class="int-item"><span class="int-name">Heat therapy</span><div class="bar-h"><div class="bar-fill" style="width:50%"></div></div><span class="pct">50%</span></div>
+        <div class="int-item"><span class="int-name">Medication</span><div class="bar-h"><div class="bar-fill" style="width:42%"></div></div><span class="pct">42%</span></div>
+      </div>
+      <div class="card" style="background:#F6FAF0;border:1px solid #C0DD97">
+        <div class="lbl">This week's insight</div>
+        <p style="font-size:13px;color:#27500A;font-weight:500;margin-bottom:4px">Walking breaks are working well for you.</p>
+        <p style="font-size:12px;color:#444;line-height:1.6">Your pain scores were lowest on days you completed your walk reminders. Your next weekly plan will include more of these.</p>
+      </div>
+      <div style="height:4px"></div>
+    </div>
+    <nav class="nav">
+      <button class="nb" onclick="go('s-home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Home</button>
+      <button class="nb" onclick="go('s-int')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><line x1="8" y1="10" x2="16" y2="10"/><path d="M9 13Q6 17 8 21"/><path d="M15 13Q18 17 16 21"/><line x1="12" y1="7" x2="12" y2="15"/></svg>Move</button>
+      <button class="nb active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Progress</button>
+      <button class="nb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20Q4 16 12 16Q20 16 20 20"/></svg>Me</button>
+    </nav>
+  </div>
+
+</div>
+<script>
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+}
+function selP(el){
+  document.querySelectorAll('.pd').forEach(d=>d.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
